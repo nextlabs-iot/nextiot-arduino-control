@@ -1,0 +1,41 @@
+{
+  "key": "nextiot-control",
+  "name": "NextIoT Control",
+  "version": "0.6.1",
+  "framework": "arduino",
+  "description": "Dashboard controls for NextIoT devices: switches bound to pins, your own commands with descriptions, settings from the console (set_config), state reports and remote restart. Needs NextIoT Core.",
+  "platforms": [
+    "esp32",
+    "esp8266",
+    "rp2040-pico-w",
+    "rp2350-pico-2-w",
+    "uno-r4-wifi"
+  ],
+  "dependencies": [
+    {
+      "name": "NextIoT Core",
+      "version": ">=0.6.1",
+      "key": "nextiot-core"
+    }
+  ],
+  "compatibility": {
+    "arduino_esp32": ">=3.0",
+    "arduino_esp8266": ">=3.1",
+    "arduino_pico": ">=6.5",
+    "arduino_renesas_uno": ">=1.6"
+  },
+  "examples": [
+    {
+      "key": "DashboardControls",
+      "title": "Dashboard controls",
+      "description": "Switches drive pins with bindOutput(); sliders and buttons run your own commands; the state is reported back.",
+      "path": "examples/DashboardControls"
+    },
+    {
+      "key": "RemoteConfig",
+      "title": "Settings from the console",
+      "description": "Change intervals and thresholds with the set_config command, no new firmware.",
+      "path": "examples/RemoteConfig"
+    }
+  ]
+}
