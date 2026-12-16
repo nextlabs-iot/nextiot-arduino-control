@@ -66,7 +66,8 @@ bool NextIoTControl::deliver(const String& json) {
 
 void NextIoTControl::online() {
   NextIoTUplink* uplink = iot_.uplink();
-  if ((!uplink || (uplink->fallback() && !uplink->connected())) && commandPollMs_ &&
+  if ((!uplink || nextiotUseHttpFallback(uplink->fallback(), uplink->connected(), uplink->downForMs())) &&
+      commandPollMs_ &&
       (lastPoll_ == 0 || millis() - lastPoll_ >= commandPollMs_)) {
     lastPoll_ = nextiotStamp(millis());  // never 0 again: 0 means "not yet"
     poll();
@@ -156,6 +157,29 @@ bool NextIoTControl::command(NextIoTCommand& command, bool& ok) {
     }
     return true;
   }
+  if (name == "set_wifi") {
+    if (!remoteWifi_) {
+      command.fail("Changing Wi-Fi remotely is off on this device");
+      ok = false;
+      return true;
+    }
+    if (!iot_.wifiManaged()) {
+      command.fail("This sketch connects Wi-Fi itself");
+      ok = false;
+      return true;
+    }
+    const NextIoTJson value = command.value();
+    const String ssid = value.isObject() ? value["ssid"].str() : String();
+    const String password = value.isObject() ? value["password"].str() : String();
+    if (!nextiotValidWifi(ssid.c_str(), password.c_str())) {
+      command.fail("set_wifi needs {\"ssid\": 1-32 bytes, \"password\": \"\" (open) or 8-63 characters}");
+      ok = false;
+      return true;
+    }
+    command.answerNow(true);  // accepted; the device restarts on the new network
+    iot_.switchWifi(ssid, password);
+    return true;
+  }
   if (name == "restart") {
     if (!remoteRestart_) {
       command.fail("Remote restart is off on this device");
@@ -190,6 +214,11 @@ void NextIoTControl::describe(NextIoTJsonWriter& commands) {
       .field("description", "Reports the outputs' state now").endObject();
   commands.beginObject().field("name", "set_config").field("kind", "builtin")
       .field("description", "Saves settings on the device: {\"key\": value}").endObject();
+  if (remoteWifi_) {
+    commands.beginObject().field("name", "set_wifi").field("kind", "builtin")
+        .field("description", "Moves the device to another Wi-Fi: {\"ssid\": \"...\", \"password\": \"...\"}; "
+                              "back to the old one if it cannot join in 90 s").endObject();
+  }
   if (remoteRestart_) {
     commands.beginObject().field("name", "restart").field("kind", "builtin")
         .field("description", "Restarts the device").endObject();

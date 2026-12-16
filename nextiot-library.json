@@ -1,7 +1,7 @@
 {
   "key": "nextiot-control",
   "name": "NextIoT Control",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "framework": "arduino",
   "description": "Dashboard controls for NextIoT devices: switches bound to pins, your own commands with descriptions, settings from the console (set_config), state reports and remote restart. Needs NextIoT Core.",
   "platforms": [
@@ -14,7 +14,7 @@
   "dependencies": [
     {
       "name": "NextIoT Core",
-      "version": ">=0.6.1",
+      "version": ">=0.7.0",
       "key": "nextiot-core"
     }
   ],

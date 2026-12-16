@@ -42,6 +42,10 @@ class NextIoTControl : public NextIoTModule {
   void setCommandPollInterval(uint32_t seconds) { commandPollMs_ = seconds * 1000UL; }
   // Let the "restart" command restart the device (off by default).
   void allowRemoteRestart(bool allow = true) { remoteRestart_ = allow; }
+  // Let the "set_wifi" command ({"ssid": "...", "password": "..."}) move the
+  // device to another network (off by default). The device restarts on it
+  // and, if it cannot join it within 90 s, goes back to the one it had.
+  void allowRemoteWifi(bool allow = true) { remoteWifi_ = allow; }
 
   // The "set_config" command stores {key: value} on the device. Read them
   // here (they survive restarts and updates) and hear about changes.
@@ -85,6 +89,7 @@ class NextIoTControl : public NextIoTModule {
   bool catalogSent_ = false;
   bool statesReported_ = false;
   bool remoteRestart_ = false;
+  bool remoteWifi_ = false;
 
   void poll();
   void run(const String& json);
