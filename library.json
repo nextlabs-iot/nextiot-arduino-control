@@ -1,6 +1,6 @@
 {
   "name": "NextIoT Control",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Dashboard switches, your own commands and settings from the NextIoT console. Needs NextIoT Core.",
   "keywords": [
     "iot",

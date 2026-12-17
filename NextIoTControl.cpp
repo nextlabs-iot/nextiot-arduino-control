@@ -176,7 +176,7 @@ bool NextIoTControl::command(NextIoTCommand& command, bool& ok) {
       ok = false;
       return true;
     }
-    command.answerNow(true);  // accepted; the device restarts on the new network
+    command.answerNow(true);  // accepted; the device switches to the new network
     iot_.switchWifi(ssid, password);
     return true;
   }
