@@ -158,6 +158,11 @@ bool NextIoTControl::command(NextIoTCommand& command, bool& ok) {
     return true;
   }
   if (name == "set_wifi") {
+    if (iot_.hasNetworkCheck()) {
+      command.fail("This device is not on Wi-Fi: it is online through the sketch's own network");
+      ok = false;
+      return true;
+    }
     if (!remoteWifi_) {
       command.fail("Changing Wi-Fi remotely is off on this device");
       ok = false;
@@ -214,7 +219,7 @@ void NextIoTControl::describe(NextIoTJsonWriter& commands) {
       .field("description", "Reports the outputs' state now").endObject();
   commands.beginObject().field("name", "set_config").field("kind", "builtin")
       .field("description", "Saves settings on the device: {\"key\": value}").endObject();
-  if (remoteWifi_) {
+  if (remoteWifi_ && !iot_.hasNetworkCheck()) {
     commands.beginObject().field("name", "set_wifi").field("kind", "builtin")
         .field("description", "Moves the device to another Wi-Fi: {\"ssid\": \"...\", \"password\": \"...\"}; "
                               "back to the old one if it cannot join in 90 s").endObject();
@@ -266,7 +271,7 @@ void NextIoTControl::acknowledge(const String& id, bool ok, const String& messag
 
 
 void NextIoTControl::retryAcks() {
-  if (!iot_.wifiConnected() || pendingAcks_.empty() ||
+  if (!iot_.networkConnected() || pendingAcks_.empty() ||
       (lastAckRetry_ && millis() - lastAckRetry_ < kAckRetryMs)) return;
   lastAckRetry_ = nextiotStamp(millis());
   const Result pending = pendingAcks_.front();
